@@ -78,7 +78,11 @@ type SubnetPriority struct {
 	// +kubebuilder:validation:Pattern=`^[a-z]([-a-z0-9]*[a-z0-9])?$`
 	Name string `json:"name" protobuf:"bytes,1,name=name"`
 
-	// PodRange defines the name of the secondary subnet range reserved for pod IPs.
+	// PodRange defines the name of an existing secondary subnet range reserved for pod IPs.
+	// In networkConfig.subnetPriorities, if omitted, GKE automatically selects a pod range
+	// within the subnetwork. In networkConfig.additionalNetworks[].subnetPriorities, if
+	// omitted, no pod range is configured on that secondary network interface (e.g. for RDMA
+	// or node-only networks).
 	//
 	// +optional
 	// +kubebuilder:validation:MinLength=1
@@ -107,15 +111,31 @@ type AdditionalNetwork struct {
 
 // NetworkConfig defines network-related settings for the ComputeClass.
 //
-// +kubebuilder:validation:XValidation:rule="!has(self.subnetPriorities) || self.subnetPriorities.all(sp, has(sp.podRange) && size(sp.podRange) > 0)",message="podRange is required for each entry in networkConfig.subnetPriorities"
+// +kubebuilder:validation:XValidation:rule="!has(self.subnetPriorities) || self.subnetPriorities.all(a, self.subnetPriorities.exists_one(b, b.name == a.name && (has(b.podRange) ? b.podRange : '') == (has(a.podRange) ? a.podRange : '')))",message="networkConfig.subnetPriorities must not contain duplicate entries with the same name and podRange"
 // +kubebuilder:validation:XValidation:rule="!has(self.additionalNetworks) || self.additionalNetworks.all(a, self.additionalNetworks.all(b, a.subnetPriorities.all(sa, b.subnetPriorities.all(sb, sa.name != sb.name || (has(sa.podRange) == has(sb.podRange) && (!has(sa.podRange) || sa.podRange == sb.podRange))))))",message="entries in networkConfig.additionalNetworks that use the same subnet must specify the same podRange"
 type NetworkConfig struct {
-	// SubnetPriorities is an ordered list of subnets to fall back through.
-	// TODO(b/552484145): Increase the max items to 5 once the API is updated to support multiple subnets.
+	// SubnetPriorities is an ordered list of candidate subnetworks, highest priority first,
+	// from which GKE selects the node pool's subnetwork and pod range when creating a node pool.
+	//
+	// Entries are tried in order. The first entry whose subnetwork has enough free node IPs and
+	// whose podRange (or, if omitted, a pod range selected by GKE within that subnetwork) has
+	// enough free pod IPs is used. If none fits, node pool creation fails; GKE never falls back
+	// to a subnetwork or pod range outside this list.
+	//
+	// Each subnetwork must already be attached to the cluster, and each specified podRange must
+	// exist in its subnetwork. The selection is made once at node pool creation. Requires a
+	// multi-subnet (additional subnetworks / additional pod ranges) or Auto IPAM cluster; lists
+	// with more than one entry or an omitted podRange are not supported on Adaptive Cluster IPAM
+	// clusters. Supports at most 8 entries, with no duplicate (name, podRange) pairs.
+	//
+	// Existing node pools are matched with the ComputeClass only if they were created with
+	// exactly this list (same entries in the same order). A node pool created without
+	// subnetwork priorities matches only a single-entry list naming its subnetwork and podRange.
+	// Changing this list stops existing node pools from being used for this ComputeClass.
 	//
 	// +kubebuilder:listType=atomic
 	// +kubebuilder:validation:MinItems=1
-	// +kubebuilder:validation:MaxItems=1
+	// +kubebuilder:validation:MaxItems=8
 	// +optional
 	SubnetPriorities []SubnetPriority `json:"subnetPriorities,omitempty" protobuf:"bytes,1,rep,name=subnetPriorities"`
 

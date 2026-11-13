@@ -278,7 +278,7 @@ func TestComputeClassValidationSmoke(t *testing.T) {
 			wantValid: true,
 		},
 		{
-			name: "invalid-primary-subnet-priorities-missing-pod-range",
+			name: "valid-primary-subnet-priorities-without-pod-range",
 			spec: ComputeClassSpec{
 				WhenUnsatisfiable: "DoNotScaleUp",
 				NetworkConfig: &NetworkConfig{
@@ -286,13 +286,16 @@ func TestComputeClassValidationSmoke(t *testing.T) {
 						{
 							Name: "subnet-a",
 						},
+						{
+							Name: "subnet-b",
+						},
 					},
 				},
 				Priorities: []Priority{
 					{MachineFamily: k8sptr.To("c3")},
 				},
 			},
-			wantValid: false,
+			wantValid: true,
 		},
 		{
 			name: "invalid-additional-networks-too-many-subnet-priorities",

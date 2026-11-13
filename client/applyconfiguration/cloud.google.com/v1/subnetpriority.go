@@ -25,7 +25,11 @@ package v1
 type SubnetPriorityApplyConfiguration struct {
 	// Name defines the name of the subnetwork.
 	Name *string `json:"name,omitempty"`
-	// PodRange defines the name of the secondary subnet range reserved for pod IPs.
+	// PodRange defines the name of an existing secondary subnet range reserved for pod IPs.
+	// In networkConfig.subnetPriorities, if omitted, GKE automatically selects a pod range
+	// within the subnetwork. In networkConfig.additionalNetworks[].subnetPriorities, if
+	// omitted, no pod range is configured on that secondary network interface (e.g. for RDMA
+	// or node-only networks).
 	PodRange *string `json:"podRange,omitempty"`
 }
 

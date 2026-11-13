@@ -4033,6 +4033,27 @@ func TestNetworkConfigValidationRules(t *testing.T) {
 			wantValid: true,
 		},
 		{
+			name: "valid: subnetPriorities without podRange",
+			input: NetworkConfig{
+				SubnetPriorities: []SubnetPriority{
+					{Name: "subnet-a"},
+					{Name: "subnet-b"},
+				},
+			},
+			wantValid: true,
+		},
+		{
+			name: "valid: same subnet with different podRanges and omitted podRange",
+			input: NetworkConfig{
+				SubnetPriorities: []SubnetPriority{
+					{Name: "subnet-a", PodRange: "pods-1"},
+					{Name: "subnet-a", PodRange: "pods-2"},
+					{Name: "subnet-a"},
+				},
+			},
+			wantValid: true,
+		},
+		{
 			name: "valid: additionalNetworks with podRange",
 			input: NetworkConfig{
 				AdditionalNetworks: []AdditionalNetwork{
@@ -4069,18 +4090,13 @@ func TestNetworkConfigValidationRules(t *testing.T) {
 			name: "valid: both subnetPriorities and additionalNetworks",
 			input: NetworkConfig{
 				SubnetPriorities: []SubnetPriority{
-					{
-						Name:     "subnet-a",
-						PodRange: "pod-range-a",
-					},
+					{Name: "subnet-a"},
 				},
 				AdditionalNetworks: []AdditionalNetwork{
 					{
 						Name: "rdma-vpc-2",
 						SubnetPriorities: []SubnetPriority{
-							{
-								Name: "rdma-subnet-2",
-							},
+							{Name: "rdma-subnet-2"},
 						},
 					},
 				},
@@ -4172,12 +4188,21 @@ func TestNetworkConfigValidationRules(t *testing.T) {
 			wantValid: false,
 		},
 		{
-			name: "invalid: primary subnetPriorities missing podRange",
+			name: "invalid: duplicate subnetPriorities with same podRange",
 			input: NetworkConfig{
 				SubnetPriorities: []SubnetPriority{
-					{
-						Name: "subnet-a",
-					},
+					{Name: "subnet-a", PodRange: "pods-1"},
+					{Name: "subnet-a", PodRange: "pods-1"},
+				},
+			},
+			wantValid: false,
+		},
+		{
+			name: "invalid: duplicate subnetPriorities without podRange",
+			input: NetworkConfig{
+				SubnetPriorities: []SubnetPriority{
+					{Name: "subnet-a"},
+					{Name: "subnet-a"},
 				},
 			},
 			wantValid: false,

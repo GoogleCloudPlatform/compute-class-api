@@ -23,8 +23,24 @@ package v1
 //
 // NetworkConfig defines network-related settings for the ComputeClass.
 type NetworkConfigApplyConfiguration struct {
-	// SubnetPriorities is an ordered list of subnets to fall back through.
-	// TODO(b/552484145): Increase the max items to 5 once the API is updated to support multiple subnets.
+	// SubnetPriorities is an ordered list of candidate subnetworks, highest priority first,
+	// from which GKE selects the node pool's subnetwork and pod range when creating a node pool.
+	//
+	// Entries are tried in order. The first entry whose subnetwork has enough free node IPs and
+	// whose podRange (or, if omitted, a pod range selected by GKE within that subnetwork) has
+	// enough free pod IPs is used. If none fits, node pool creation fails; GKE never falls back
+	// to a subnetwork or pod range outside this list.
+	//
+	// Each subnetwork must already be attached to the cluster, and each specified podRange must
+	// exist in its subnetwork. The selection is made once at node pool creation. Requires a
+	// multi-subnet (additional subnetworks / additional pod ranges) or Auto IPAM cluster; lists
+	// with more than one entry or an omitted podRange are not supported on Adaptive Cluster IPAM
+	// clusters. Supports at most 8 entries, with no duplicate (name, podRange) pairs.
+	//
+	// Existing node pools are matched with the ComputeClass only if they were created with
+	// exactly this list (same entries in the same order). A node pool created without
+	// subnetwork priorities matches only a single-entry list naming its subnetwork and podRange.
+	// Changing this list stops existing node pools from being used for this ComputeClass.
 	SubnetPriorities []SubnetPriorityApplyConfiguration `json:"subnetPriorities,omitempty"`
 	// DisablePodCidrOverprovisionConfig allows disabling the default overprovisioning allocation of Pod CIDR ranges.
 	DisablePodCidrOverprovisionConfig *bool `json:"disablePodCidrOverprovisionConfig,omitempty"`
