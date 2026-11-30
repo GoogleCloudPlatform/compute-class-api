@@ -452,8 +452,11 @@ spec:
                                     Cloud Secret Manager.
                                   properties:
                                     secretURI:
-                                      description: SecretURI specifies the location
-                                        of the secret in Google Cloud Secret Manager.
+                                      description: |-
+                                        SecretURI specifies the location of the secret in Google Cloud Secret Manager,
+                                        in the format "projects/$PROJECT_ID/secrets/$SECRET_NAME/versions/$VERSION" for
+                                        global secret or "projects/$PROJECT_ID/locations/$REGION/secrets/$SECRET_NAME/versions/$VERSION"
+                                        for regional secret. Version can be fixed (e.g. "2") or "latest".
                                       maxLength: 256
                                       minLength: 1
                                       pattern: ^projects/[a-zA-Z0-9_:.-]+(/locations/[a-zA-Z0-9-]+)?/secrets/[a-zA-Z0-9_-]{1,63}/versions/[a-zA-Z0-9]+$
@@ -517,8 +520,11 @@ spec:
                                         certificate for the registry.
                                       properties:
                                         gcpSecretManagerSecretUri:
-                                          description: GcpSecretManagerSecretUri specifies
-                                            the secret in Google Cloud Secret Manager.
+                                          description: |-
+                                            GcpSecretManagerSecretUri specifies the secret in Google Cloud Secret Manager,
+                                            in the format "projects/$PROJECT_ID/secrets/$SECRET_NAME/versions/$VERSION" for
+                                            global secret or "projects/$PROJECT_ID/locations/$REGION/secrets/$SECRET_NAME/versions/$VERSION"
+                                            for regional secret. Version can be fixed (e.g. "2") or "latest".
                                           maxLength: 256
                                           minLength: 1
                                           pattern: ^projects/[a-zA-Z0-9_:.-]+(/locations/[a-zA-Z0-9-]+)?/secrets/[a-zA-Z0-9_-]{1,63}/versions/[a-zA-Z0-9]+$
@@ -552,9 +558,11 @@ spec:
                                           description: Cert specifies the client certificate.
                                           properties:
                                             gcpSecretManagerSecretUri:
-                                              description: GcpSecretManagerSecretUri
-                                                specifies the secret in Google Cloud
-                                                Secret Manager.
+                                              description: |-
+                                                GcpSecretManagerSecretUri specifies the secret in Google Cloud Secret Manager,
+                                                in the format "projects/$PROJECT_ID/secrets/$SECRET_NAME/versions/$VERSION" for
+                                                global secret or "projects/$PROJECT_ID/locations/$REGION/secrets/$SECRET_NAME/versions/$VERSION"
+                                                for regional secret. Version can be fixed (e.g. "2") or "latest".
                                               maxLength: 256
                                               minLength: 1
                                               pattern: ^projects/[a-zA-Z0-9_:.-]+(/locations/[a-zA-Z0-9-]+)?/secrets/[a-zA-Z0-9_-]{1,63}/versions/[a-zA-Z0-9]+$
@@ -566,9 +574,11 @@ spec:
                                           description: Key specifies the client key.
                                           properties:
                                             gcpSecretManagerSecretUri:
-                                              description: GcpSecretManagerSecretUri
-                                                specifies the secret in Google Cloud
-                                                Secret Manager.
+                                              description: |-
+                                                GcpSecretManagerSecretUri specifies the secret in Google Cloud Secret Manager,
+                                                in the format "projects/$PROJECT_ID/secrets/$SECRET_NAME/versions/$VERSION" for
+                                                global secret or "projects/$PROJECT_ID/locations/$REGION/secrets/$SECRET_NAME/versions/$VERSION"
+                                                for regional secret. Version can be fixed (e.g. "2") or "latest".
                                               maxLength: 256
                                               minLength: 1
                                               pattern: ^projects/[a-zA-Z0-9_:.-]+(/locations/[a-zA-Z0-9-]+)?/secrets/[a-zA-Z0-9_-]{1,63}/versions/[a-zA-Z0-9]+$
@@ -586,6 +596,7 @@ spec:
                                       DialTimeout is the maximum amount of time a dial will wait for a connect to complete.
                                       If not set, containerd sets default 30s.
                                       The value must be a number of seconds with an `s` suffix (e.g., `60s`).
+                                    maxLength: 64
                                     pattern: ^[0-9]+s$
                                     type: string
                                   header:

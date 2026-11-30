@@ -1831,7 +1831,10 @@ type CertificateAuthorityDomainConfig struct {
 
 // GCPSecretManagerCertificateConfig specifies the location of CA certificates stored in Google Cloud Secret Manager.
 type GCPSecretManagerCertificateConfig struct {
-	// SecretURI specifies the location of the secret in Google Cloud Secret Manager.
+	// SecretURI specifies the location of the secret in Google Cloud Secret Manager,
+	// in the format "projects/$PROJECT_ID/secrets/$SECRET_NAME/versions/$VERSION" for
+	// global secret or "projects/$PROJECT_ID/locations/$REGION/secrets/$SECRET_NAME/versions/$VERSION"
+	// for regional secret. Version can be fixed (e.g. "2") or "latest".
 	//
 	// +kubebuilder:validation:Required
 	// +kubebuilder:validation:MinLength=1
@@ -1916,6 +1919,7 @@ type HostConfig struct {
 	// If not set, containerd sets default 30s.
 	// The value must be a number of seconds with an `s` suffix (e.g., `60s`).
 	// +optional
+	// +kubebuilder:validation:MaxLength=64
 	// +kubebuilder:validation:Pattern=`^[0-9]+s$`
 	DialTimeout *string `json:"dialTimeout,omitempty" protobuf:"bytes,7,opt,name=dialTimeout"`
 }
@@ -1941,7 +1945,10 @@ type HostHeader struct {
 
 // RegistryHostCertificateConfig configures certificate for the registry.
 type RegistryHostCertificateConfig struct {
-	// GcpSecretManagerSecretUri specifies the secret in Google Cloud Secret Manager.
+	// GcpSecretManagerSecretUri specifies the secret in Google Cloud Secret Manager,
+	// in the format "projects/$PROJECT_ID/secrets/$SECRET_NAME/versions/$VERSION" for
+	// global secret or "projects/$PROJECT_ID/locations/$REGION/secrets/$SECRET_NAME/versions/$VERSION"
+	// for regional secret. Version can be fixed (e.g. "2") or "latest".
 	//
 	// +kubebuilder:validation:Required
 	// +kubebuilder:validation:MinLength=1

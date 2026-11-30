@@ -23,7 +23,10 @@ package v1
 //
 // GCPSecretManagerCertificateConfig specifies the location of CA certificates stored in Google Cloud Secret Manager.
 type GCPSecretManagerCertificateConfigApplyConfiguration struct {
-	// SecretURI specifies the location of the secret in Google Cloud Secret Manager.
+	// SecretURI specifies the location of the secret in Google Cloud Secret Manager,
+	// in the format "projects/$PROJECT_ID/secrets/$SECRET_NAME/versions/$VERSION" for
+	// global secret or "projects/$PROJECT_ID/locations/$REGION/secrets/$SECRET_NAME/versions/$VERSION"
+	// for regional secret. Version can be fixed (e.g. "2") or "latest".
 	SecretURI *string `json:"secretURI,omitempty"`
 }
 
