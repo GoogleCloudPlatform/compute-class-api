@@ -290,7 +290,7 @@ type NetworkingDra struct {
 
 // Dra represents a set of settings related to dynamic resource allocation
 type Dra struct {
-	Networking NetworkingDra `json:"networking,omitempty" protobuf:"bytes,1,opt,name=networking"`
+	Networking NetworkingDra `json:"networking,omitempty,omitzero" protobuf:"bytes,1,opt,name=networking"`
 }
 
 // TpuDriverMode is an enumeration of supported Google TPU driver modes.
@@ -574,7 +574,7 @@ type NodePoolConfig struct {
 	//
 	// +optional
 	// +kubebuilder:validation:Optional
-	Dra Dra `json:"dra,omitempty" protobuf:"bytes,13,opt,name=dra"`
+	Dra Dra `json:"dra,omitempty,omitzero" protobuf:"bytes,13,opt,name=dra"`
 
 	// IPType specifies whether the nodes in the node pool use public or private IP addresses.
 	// Possible values are "public" or "private".
@@ -595,7 +595,7 @@ type NodePoolConfig struct {
 	// Tpu defines node pool configuration for Google TPU.
 	//
 	// +optional
-	Tpu GoogleTpu `json:"tpu,omitempty" protobuf:"bytes,16,opt,name=tpu"`
+	Tpu GoogleTpu `json:"tpu,omitempty,omitzero" protobuf:"bytes,16,opt,name=tpu"`
 
 	// Sandbox contains sandbox configuration.
 	//

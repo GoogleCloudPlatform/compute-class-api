@@ -39,6 +39,7 @@ import (
 	"go/parser"
 	"go/token"
 	"reflect"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -1806,6 +1807,148 @@ func TestComputeClassStatusJSON(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestNodePoolConfigJSON(t *testing.T) {
+	tests := []struct {
+		name     string
+		config   NodePoolConfig
+		wantJSON string
+	}{
+		{
+			name:     "zero config - omits dra and tpu",
+			config:   NodePoolConfig{},
+			wantJSON: `{}`,
+		},
+		{
+			name: "unrelated field set - omits dra and tpu",
+			config: NodePoolConfig{
+				ImageType: "cos_containerd",
+			},
+			wantJSON: `{"imageType":"cos_containerd"}`,
+		},
+		{
+			name: "dra networking enabled - includes dra",
+			config: NodePoolConfig{
+				Dra: Dra{
+					Networking: NetworkingDra{
+						Enabled: true,
+					},
+				},
+			},
+			wantJSON: `{"dra":{"networking":{"enabled":true}}}`,
+		},
+		{
+			name: "tpu driver mode set - includes tpu",
+			config: NodePoolConfig{
+				Tpu: GoogleTpu{
+					DriverMode: TpuDriverModeDevicePlugin,
+				},
+			},
+			wantJSON: `{"tpu":{"driverMode":"DevicePlugin"}}`,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			gotBytes, err := json.Marshal(tc.config)
+			if err != nil {
+				t.Fatalf("json.Marshal failed: %v", err)
+			}
+			got := string(gotBytes)
+			if got != tc.wantJSON {
+				t.Errorf("json.Marshal() = %s, want %s", got, tc.wantJSON)
+			}
+		})
+	}
+}
+
+func TestDraJSON(t *testing.T) {
+	tests := []struct {
+		name     string
+		dra      Dra
+		wantJSON string
+	}{
+		{
+			name:     "zero networking - omits networking",
+			dra:      Dra{},
+			wantJSON: `{}`,
+		},
+		{
+			name: "networking enabled - includes networking",
+			dra: Dra{
+				Networking: NetworkingDra{
+					Enabled: true,
+				},
+			},
+			wantJSON: `{"networking":{"enabled":true}}`,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			gotBytes, err := json.Marshal(tc.dra)
+			if err != nil {
+				t.Fatalf("json.Marshal failed: %v", err)
+			}
+			got := string(gotBytes)
+			if got != tc.wantJSON {
+				t.Errorf("json.Marshal() = %s, want %s", got, tc.wantJSON)
+			}
+		})
+	}
+}
+
+// TestOptionalStructFieldsHaveOmitZero ensures optional non-pointer struct
+// fields under ComputeClassSpec and ComputeClassStatus carry omitzero
+// alongside omitempty. Go's encoding/json ignores omitempty on value structs,
+// so without omitzero, Go emits empty objects that fail strict CRD decoding on
+// older GKE versions.
+func TestOptionalStructFieldsHaveOmitZero(t *testing.T) {
+	apiPkg := reflect.TypeFor[ComputeClass]().PkgPath()
+	visited := make(map[reflect.Type]bool)
+
+	var inspect func(rt reflect.Type)
+	inspect = func(rt reflect.Type) {
+		for rt.Kind() == reflect.Pointer || rt.Kind() == reflect.Slice || rt.Kind() == reflect.Array || rt.Kind() == reflect.Map {
+			rt = rt.Elem()
+		}
+		if rt.Kind() != reflect.Struct || (rt.PkgPath() != "" && rt.PkgPath() != apiPkg) || visited[rt] {
+			return
+		}
+		visited[rt] = true
+
+		for i := range rt.NumField() {
+			field := rt.Field(i)
+			if !field.IsExported() {
+				continue
+			}
+			jsonTag := field.Tag.Get("json")
+			if jsonTag == "-" {
+				continue
+			}
+			if jsonTag == "" {
+				inspect(field.Type)
+				continue
+			}
+			parts := strings.Split(jsonTag, ",")
+			tagName, opts := parts[0], parts[1:]
+			if field.Type.Kind() == reflect.Struct && !(field.Anonymous && tagName == "") {
+				hasOmitEmpty := slices.Contains(opts, "omitempty")
+				hasOmitZero := slices.Contains(opts, "omitzero")
+				if hasOmitEmpty && !hasOmitZero {
+					t.Errorf("%s.%s: optional non-pointer struct field has json tag %q without omitzero; use a pointer or add omitzero", rt.Name(), field.Name, jsonTag)
+				}
+				if hasOmitZero && !hasOmitEmpty {
+					t.Errorf("%s.%s: non-pointer struct field has json tag %q with omitzero but without omitempty; keep omitempty for Kubernetes schema tooling", rt.Name(), field.Name, jsonTag)
+				}
+			}
+			inspect(field.Type)
+		}
+	}
+
+	inspect(reflect.TypeFor[ComputeClassSpec]())
+	inspect(reflect.TypeFor[ComputeClassStatus]())
 }
 
 // TestComputeClassNameLengthValidationRule checks the rule on metadata.name.
@@ -4437,4 +4580,3 @@ func TestPinnedGPUDriverVersionImageTypeValidationRule(t *testing.T) {
 		})
 	}
 }
-
