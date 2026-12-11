@@ -4495,11 +4495,13 @@ spec:
                 ? (!has(priority.gpu) || has(priority.gpu) && (!has(priority.gpu.type)
                 || priority.gpu.type == ''nvidia-b200'')) : true) : true'
             - message: When using confidential GPUs you must specify location.zones
+                or use specific reservations
               rule: '(has(self.nodePoolConfig) && has(self.nodePoolConfig.confidentialNodeType)
                 && self.priorities.exists(priority, has(priority.gpu))) ? (has(self.priorityDefaults)
                 && has(self.priorityDefaults.location) && has(self.priorityDefaults.location.zones))
-                || self.priorities.all(priority, has(priority.location) && has(priority.location.zones))
-                : true'
+                || self.priorities.all(priority, (has(priority.location) && has(priority.location.zones))
+                || (has(priority.reservations) && priority.reservations.affinity ==
+                ''Specific'')) : true'
             - message: PriorityScore must be set for all priorities or for none of
                 them
               rule: self.priorities.all(p, has(p.priorityScore)) || self.priorities.all(p,

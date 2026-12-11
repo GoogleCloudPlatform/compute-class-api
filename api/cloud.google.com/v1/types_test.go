@@ -4605,3 +4605,255 @@ func TestPinnedGPUDriverVersionImageTypeValidationRule(t *testing.T) {
 		})
 	}
 }
+
+func TestConfidentialGPULocationOrReservationValidationRule(t *testing.T) {
+	rules := getTypeValidationRules(t, "ComputeClassSpec", "When using confidential GPUs")
+	if len(rules) != 1 {
+		t.Fatalf("Expected 1 validation rule, got %d", len(rules))
+	}
+	program := createCELProgram(t, rules[0])
+
+	tests := []struct {
+		name      string
+		input     ComputeClassSpec
+		wantValid bool
+	}{
+		{
+			name: "valid: non-confidential GPU without location or reservation",
+			input: ComputeClassSpec{
+				Priorities: []Priority{
+					{
+						MachineType: ptr("g4-standard-48"),
+						Gpu:         &GPU{Type: "nvidia-rtx-pro-6000", Count: 1},
+					},
+				},
+			},
+			wantValid: true,
+		},
+		{
+			name: "valid: confidential non-GPU without location or reservation",
+			input: ComputeClassSpec{
+				NodePoolConfig: &NodePoolConfig{
+					ConfidentialNodeType: "SEV",
+				},
+				Priorities: []Priority{
+					{
+						MachineFamily: ptr("n2d"),
+					},
+				},
+			},
+			wantValid: true,
+		},
+		{
+			name: "valid: confidential GPU with priorityDefaults location zones",
+			input: ComputeClassSpec{
+				NodePoolConfig: &NodePoolConfig{
+					ConfidentialNodeType: "SEV",
+				},
+				PriorityDefaults: &PriorityDefaults{
+					Location: &Location{
+						Zones: []string{"us-central1-b"},
+					},
+				},
+				Priorities: []Priority{
+					{
+						MachineType: ptr("g4-standard-48"),
+						Gpu:         &GPU{Type: "nvidia-rtx-pro-6000", Count: 1},
+					},
+				},
+			},
+			wantValid: true,
+		},
+		{
+			name: "valid: confidential GPU with per-priority location zones",
+			input: ComputeClassSpec{
+				NodePoolConfig: &NodePoolConfig{
+					ConfidentialNodeType: "SEV",
+				},
+				Priorities: []Priority{
+					{
+						MachineType: ptr("g4-standard-48"),
+						Gpu:         &GPU{Type: "nvidia-rtx-pro-6000", Count: 1},
+						Location: &Location{
+							Zones: []string{"us-central1-b"},
+						},
+					},
+				},
+			},
+			wantValid: true,
+		},
+		{
+			name: "valid: confidential GPU with specific reservation and no location",
+			input: ComputeClassSpec{
+				NodePoolConfig: &NodePoolConfig{
+					ConfidentialNodeType: "SEV",
+				},
+				Priorities: []Priority{
+					{
+						MachineType: ptr("g4-standard-48"),
+						Gpu:         &GPU{Type: "nvidia-rtx-pro-6000", Count: 1},
+						Reservations: &Reservations{
+							Affinity: SpecificAffinity,
+							Specific: []SpecificReservation{
+								{Name: "my-reservation"},
+							},
+						},
+					},
+				},
+			},
+			wantValid: true,
+		},
+		{
+			name: "valid: confidential GPU with mixed specific reservation and location zones priorities",
+			input: ComputeClassSpec{
+				NodePoolConfig: &NodePoolConfig{
+					ConfidentialNodeType: "SEV",
+				},
+				Priorities: []Priority{
+					{
+						MachineType: ptr("g4-standard-48"),
+						Gpu:         &GPU{Type: "nvidia-rtx-pro-6000", Count: 1},
+						Reservations: &Reservations{
+							Affinity: SpecificAffinity,
+							Specific: []SpecificReservation{
+								{Name: "my-reservation"},
+							},
+						},
+					},
+					{
+						MachineType: ptr("g4-standard-48"),
+						Gpu:         &GPU{Type: "nvidia-rtx-pro-6000", Count: 1},
+						Location: &Location{
+							Zones: []string{"us-central1-b"},
+						},
+					},
+				},
+			},
+			wantValid: true,
+		},
+		{
+			name: "invalid: confidential GPU without location or reservation",
+			input: ComputeClassSpec{
+				NodePoolConfig: &NodePoolConfig{
+					ConfidentialNodeType: "SEV",
+				},
+				Priorities: []Priority{
+					{
+						MachineType: ptr("g4-standard-48"),
+						Gpu:         &GPU{Type: "nvidia-rtx-pro-6000", Count: 1},
+					},
+				},
+			},
+			wantValid: false,
+		},
+		{
+			name: "invalid: confidential GPU with location missing zones",
+			input: ComputeClassSpec{
+				NodePoolConfig: &NodePoolConfig{
+					ConfidentialNodeType: "SEV",
+				},
+				Priorities: []Priority{
+					{
+						MachineType: ptr("g4-standard-48"),
+						Gpu:         &GPU{Type: "nvidia-rtx-pro-6000", Count: 1},
+						Location:    &Location{},
+					},
+				},
+			},
+			wantValid: false,
+		},
+		{
+			name: "invalid: confidential GPU with AnyBestEffort reservation and no location",
+			input: ComputeClassSpec{
+				NodePoolConfig: &NodePoolConfig{
+					ConfidentialNodeType: "SEV",
+				},
+				Priorities: []Priority{
+					{
+						MachineType: ptr("g4-standard-48"),
+						Gpu:         &GPU{Type: "nvidia-rtx-pro-6000", Count: 1},
+						Reservations: &Reservations{
+							Affinity: AnyBestEffortAffinity,
+						},
+					},
+				},
+			},
+			wantValid: false,
+		},
+		{
+			name: "invalid: confidential GPU with None reservation and no location",
+			input: ComputeClassSpec{
+				NodePoolConfig: &NodePoolConfig{
+					ConfidentialNodeType: "SEV",
+				},
+				Priorities: []Priority{
+					{
+						MachineType: ptr("g4-standard-48"),
+						Gpu:         &GPU{Type: "nvidia-rtx-pro-6000", Count: 1},
+						Reservations: &Reservations{
+							Affinity: NoneAffinity,
+						},
+					},
+				},
+			},
+			wantValid: false,
+		},
+		{
+			name: "invalid: confidential GPU with AnyThenFail reservation and no location",
+			input: ComputeClassSpec{
+				NodePoolConfig: &NodePoolConfig{
+					ConfidentialNodeType: "SEV",
+				},
+				Priorities: []Priority{
+					{
+						MachineType: ptr("g4-standard-48"),
+						Gpu:         &GPU{Type: "nvidia-rtx-pro-6000", Count: 1},
+						Reservations: &Reservations{
+							Affinity: AnyThenFail,
+						},
+					},
+				},
+			},
+			wantValid: false,
+		},
+		{
+			name: "invalid: confidential GPU with second priority missing location and specific reservation",
+			input: ComputeClassSpec{
+				NodePoolConfig: &NodePoolConfig{
+					ConfidentialNodeType: "SEV",
+				},
+				Priorities: []Priority{
+					{
+						MachineType: ptr("g4-standard-48"),
+						Gpu:         &GPU{Type: "nvidia-rtx-pro-6000", Count: 1},
+						Reservations: &Reservations{
+							Affinity: SpecificAffinity,
+							Specific: []SpecificReservation{
+								{Name: "my-reservation"},
+							},
+						},
+					},
+					{
+						MachineType: ptr("g4-standard-48"),
+						Gpu:         &GPU{Type: "nvidia-rtx-pro-6000", Count: 1},
+					},
+				},
+			},
+			wantValid: false,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			out, _, err := program.Eval(map[string]interface{}{
+				"self": mustConvertToMap(t, tc.input),
+			})
+			if err != nil {
+				t.Fatalf("CEL evaluation failed: %v", err)
+			}
+			if isValid := out.Value() == true; isValid != tc.wantValid {
+				t.Errorf("Validation result = %v, want %v", isValid, tc.wantValid)
+			}
+		})
+	}
+}
