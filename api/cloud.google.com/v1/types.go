@@ -444,11 +444,9 @@ const (
 type ShieldedInstanceConfig struct {
 	// EnableSecureBoot defines whether secure boot is enabled.
 	// +optional
-	// +kubebuilder:default=false
 	EnableSecureBoot *bool `json:"enableSecureBoot,omitempty" protobuf:"bytes,1,opt,name=enableSecureBoot"`
 	// EnableIntegrityMonitoring defines whether integrity monitoring is enabled.
 	// +optional
-	// +kubebuilder:default=true
 	EnableIntegrityMonitoring *bool `json:"enableIntegrityMonitoring,omitempty" protobuf:"bytes,2,opt,name=enableIntegrityMonitoring"`
 }
 

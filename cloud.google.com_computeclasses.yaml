@@ -397,12 +397,10 @@ spec:
                       configuration for auto-created node pools.
                     properties:
                       enableIntegrityMonitoring:
-                        default: true
                         description: EnableIntegrityMonitoring defines whether integrity
                           monitoring is enabled.
                         type: boolean
                       enableSecureBoot:
-                        default: false
                         description: EnableSecureBoot defines whether secure boot
                           is enabled.
                         type: boolean
