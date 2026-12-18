@@ -4,7 +4,7 @@ kind: CustomResourceDefinition
 metadata:
   annotations:
     components.gke.io/layer: addon
-    controller-gen.kubebuilder.io/version: v0.21.0
+    controller-gen.kubebuilder.io/version: v0.23.1-0.20261207015715-33f21bd10d68
   labels:
     addonmanager.kubernetes.io/mode: Reconcile
   name: computeclasses.cloud.google.com
@@ -4596,6 +4596,7 @@ spec:
                       format: date-time
                       type: string
                     message:
+                      default: ""
                       description: |-
                         message is a human readable message indicating details about the transition.
                         This may be an empty string.
@@ -4634,7 +4635,6 @@ spec:
                       type: string
                   required:
                   - lastTransitionTime
-                  - message
                   - reason
                   - status
                   - type
@@ -4776,6 +4776,7 @@ spec:
                             format: date-time
                             type: string
                           message:
+                            default: ""
                             description: |-
                               message is a human readable message indicating details about the transition.
                               This may be an empty string.
@@ -4815,7 +4816,6 @@ spec:
                             type: string
                         required:
                         - lastTransitionTime
-                        - message
                         - reason
                         - status
                         - type
@@ -4861,6 +4861,7 @@ spec:
                             format: date-time
                             type: string
                           message:
+                            default: ""
                             description: |-
                               message is a human readable message indicating details about the transition.
                               This may be an empty string.
@@ -4900,7 +4901,6 @@ spec:
                             type: string
                         required:
                         - lastTransitionTime
-                        - message
                         - reason
                         - status
                         - type

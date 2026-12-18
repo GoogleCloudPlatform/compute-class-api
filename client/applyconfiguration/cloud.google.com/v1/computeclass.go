@@ -34,7 +34,7 @@ import (
 // label equal to CCs name, except ComputeClass with name default
 // which will be used for workloads not specifying any preferences.
 type ComputeClassApplyConfiguration struct {
-	metav1.TypeMetaApplyConfiguration `json:",inline"`
+	metav1.TypeMetaApplyConfiguration `json:""`
 	// Standard object metadata. More info: https://git.k8s.io/community/contributors/devel/api-conventions.md#metadata
 	*metav1.ObjectMetaApplyConfiguration `json:"metadata,omitempty"`
 	// Specification of the ComputeClass object.

@@ -34,11 +34,39 @@ import (
 )
 
 // ComputeClassInformer provides access to a shared informer and lister for
-// ComputeClasses.
+// ComputeClasses. Prefer using the type-safe variant (see [TypedComputeClassInformer]).
 type ComputeClassInformer interface {
 	Informer() cache.SharedIndexInformer
 	Lister() cloudgooglecomv1.ComputeClassLister
 }
+
+// TypedComputeClassInformer provides access to a shared informer and lister for
+// ComputeClasses, including the type-safe TypedInformer variant.
+// It is a superset of ComputeClassInformer.
+type TypedComputeClassInformer interface {
+	Informer() cache.SharedIndexInformer
+	TypedInformer() ComputeClassIndexInformer
+	Lister() cloudgooglecomv1.ComputeClassLister
+}
+
+// ComputeClassIndexInformer is a wrapper around the underlying [cache.SharedIndexInformer]
+// with type-safe variants of several methods.
+type ComputeClassIndexInformer cache.TypedSharedIndexInformer[*apicloudgooglecomv1.ComputeClass]
+
+// ComputeClassHandlerFuncs is a specialization of [cache.TypedResourceEventHandlerFuncs] for ComputeClass.
+type ComputeClassHandlerFuncs = cache.TypedResourceEventHandlerFuncs[*apicloudgooglecomv1.ComputeClass]
+
+// ComputeClassDetailedHandlerFuncs is a specialization of [cache.TypedResourceEventHandlerDetailedFuncs] for ComputeClass.
+type ComputeClassDetailedHandlerFuncs = cache.TypedResourceEventHandlerDetailedFuncs[*apicloudgooglecomv1.ComputeClass]
+
+// ComputeClassFilteringHandler is a specialization of [cache.TypedFilteringResourceEventHandler] for ComputeClass.
+type ComputeClassFilteringHandler = cache.TypedFilteringResourceEventHandler[*apicloudgooglecomv1.ComputeClass]
+
+// ComputeClassIndexers is a specialization of [cache.TypedIndexers] for ComputeClass.
+type ComputeClassIndexers = cache.TypedIndexers[*apicloudgooglecomv1.ComputeClass]
+
+// DeletedComputeClass is a specialization of [cache.DeletedObject] for ComputeClass.
+type DeletedComputeClass = cache.DeletedObject[*apicloudgooglecomv1.ComputeClass]
 
 type computeClassInformer struct {
 	factory          internalinterfaces.SharedInformerFactory
@@ -48,25 +76,49 @@ type computeClassInformer struct {
 // NewComputeClassInformer constructs a new informer for ComputeClass type.
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedComputeClassInformer]).
 func NewComputeClassInformer(client versioned.Interface, resyncPeriod time.Duration, indexers cache.Indexers) cache.SharedIndexInformer {
 	return NewComputeClassInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers})
+}
+
+// NewTypedComputeClassInformer constructs a new informer for ComputeClass type.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedComputeClassInformer(client versioned.Interface, resyncPeriod time.Duration, indexers ComputeClassIndexers) ComputeClassIndexInformer {
+	return NewTypedComputeClassInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.TypedIndexersToIndexers(indexers)})
 }
 
 // NewFilteredComputeClassInformer constructs a new informer for ComputeClass type.
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedFilteredComputeClassInformer]).
 func NewFilteredComputeClassInformer(client versioned.Interface, resyncPeriod time.Duration, indexers cache.Indexers, tweakListOptions internalinterfaces.TweakListOptionsFunc) cache.SharedIndexInformer {
-	return NewComputeClassInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers, TweakListOptions: tweakListOptions})
+	return NewTypedComputeClassInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: indexers, TweakListOptions: tweakListOptions})
+}
+
+// NewTypedFilteredComputeClassInformer constructs a new informer for ComputeClass type.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedFilteredComputeClassInformer(client versioned.Interface, resyncPeriod time.Duration, indexers ComputeClassIndexers, tweakListOptions internalinterfaces.TweakListOptionsFunc) ComputeClassIndexInformer {
+	return NewTypedComputeClassInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.TypedIndexersToIndexers(indexers), TweakListOptions: tweakListOptions})
 }
 
 // NewComputeClassInformerWithOptions constructs a new informer for ComputeClass type with additional options.
 // Always prefer using an informer factory to get a shared informer instead of getting an independent
 // one. This reduces memory footprint and number of connections to the server.
+// If you really need an independent one, prefer using the type-safe variant (see [NewTypedComputeClassInformerWithOptions]).
 func NewComputeClassInformerWithOptions(client versioned.Interface, options internalinterfaces.InformerOptions) cache.SharedIndexInformer {
-	gvr := schema.GroupVersionResource{Group: "cloud.google.com", Version: "v1", Resource: "computeclasss"}
+	return NewTypedComputeClassInformerWithOptions(client, options)
+}
+
+// NewTypedComputeClassInformerWithOptions constructs a new informer for ComputeClass type with additional options.
+// Always prefer using an informer factory to get a shared informer instead of getting an independent
+// one. This reduces memory footprint and number of connections to the server.
+func NewTypedComputeClassInformerWithOptions(client versioned.Interface, options internalinterfaces.InformerOptions) ComputeClassIndexInformer {
+	gvr := schema.GroupVersionResource{Group: "cloud.google.com", Version: "v1", Resource: "computeclasses"}
 	identifier := options.InformerName.WithResource(gvr)
 	tweakListOptions := options.TweakListOptions
-	return cache.NewSharedIndexInformerWithOptions(
+	return cache.NewTypedSharedIndexInformer[*apicloudgooglecomv1.ComputeClass](cache.NewSharedIndexInformerWithOptions(
 		cache.ToListWatcherWithWatchListSemantics(&cache.ListWatch{
 			ListFunc: func(opts metav1.ListOptions) (runtime.Object, error) {
 				if tweakListOptions != nil {
@@ -99,17 +151,57 @@ func NewComputeClassInformerWithOptions(client versioned.Interface, options inte
 			Indexers:     options.Indexers,
 			Identifier:   identifier,
 		},
-	)
+	))
 }
 
 func (f *computeClassInformer) defaultInformer(client versioned.Interface, resyncPeriod time.Duration) cache.SharedIndexInformer {
-	return NewComputeClassInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc}, InformerName: f.factory.InformerName(), TweakListOptions: f.tweakListOptions})
+	return NewTypedComputeClassInformerWithOptions(client, internalinterfaces.InformerOptions{ResyncPeriod: resyncPeriod, Indexers: cache.Indexers{cache.NamespaceIndex: cache.MetaNamespaceIndexFunc}, InformerName: f.factory.InformerName(), TweakListOptions: f.tweakListOptions})
 }
 
 func (f *computeClassInformer) Informer() cache.SharedIndexInformer {
-	return f.factory.InformerFor(&apicloudgooglecomv1.ComputeClass{}, f.defaultInformer)
+	return f.TypedInformer()
+}
+
+func (f *computeClassInformer) TypedInformer() ComputeClassIndexInformer {
+	return cache.NewTypedSharedIndexInformer[*apicloudgooglecomv1.ComputeClass](f.factory.InformerFor(&apicloudgooglecomv1.ComputeClass{}, f.defaultInformer))
 }
 
 func (f *computeClassInformer) Lister() cloudgooglecomv1.ComputeClassLister {
 	return cloudgooglecomv1.NewComputeClassLister(f.Informer().GetIndexer())
+}
+
+// ToTypedComputeClassInformer converts an untyped informer into a TypedComputeClassInformer.
+//
+// WARNING: this conversion is only safe if the informer handles objects of type
+// *ComputeClass. If that is not the case, calling type-safe methods of the returned
+// TypedComputeClassInformer leads to runtime panics. A safer alternative is to pass
+// around a TypedComputeClassInformer instances that was obtained from a
+// SharedInformerFactory.
+func ToTypedComputeClassInformer(informer ComputeClassInformer) TypedComputeClassInformer {
+	if informer, ok := informer.(TypedComputeClassInformer); ok {
+		return informer
+	}
+	return &computeClassTypedInformerAdapter{informer}
+}
+
+type computeClassTypedInformerAdapter struct {
+	ComputeClassInformer
+}
+
+func (a *computeClassTypedInformerAdapter) TypedInformer() ComputeClassIndexInformer {
+	return cache.NewTypedSharedIndexInformer[*apicloudgooglecomv1.ComputeClass](a.Informer())
+}
+
+// ToComputeClassIndexInformer converts an untyped informer into a ComputeClassIndexInformer.
+//
+// WARNING: this conversion is only safe if the informer handles objects of type
+// *ComputeClass. If that is not the case, calling type-safe methods of the returned
+// ComputeClassIndexInformer leads to runtime panics. A safer alternative is to pass
+// around a ComputeClassIndexInformer instances that was obtained from a
+// SharedInformerFactory.
+func ToComputeClassIndexInformer(informer cache.SharedIndexInformer) ComputeClassIndexInformer {
+	if informer, ok := informer.(ComputeClassIndexInformer); ok {
+		return informer
+	}
+	return cache.NewTypedSharedIndexInformer[*apicloudgooglecomv1.ComputeClass](informer)
 }

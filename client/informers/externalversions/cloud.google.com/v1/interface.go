@@ -24,8 +24,8 @@ import (
 
 // Interface provides access to all the informers in this group version.
 type Interface interface {
-	// ComputeClasses returns a ComputeClassInformer.
-	ComputeClasses() ComputeClassInformer
+	// ComputeClasses returns a TypedComputeClassInformer.
+	ComputeClasses() TypedComputeClassInformer
 }
 
 type version struct {
@@ -39,7 +39,7 @@ func New(f internalinterfaces.SharedInformerFactory, namespace string, tweakList
 	return &version{factory: f, namespace: namespace, tweakListOptions: tweakListOptions}
 }
 
-// ComputeClasses returns a ComputeClassInformer.
-func (v *version) ComputeClasses() ComputeClassInformer {
+// ComputeClasses returns a TypedComputeClassInformer.
+func (v *version) ComputeClasses() TypedComputeClassInformer {
 	return &computeClassInformer{factory: v.factory, tweakListOptions: v.tweakListOptions}
 }
