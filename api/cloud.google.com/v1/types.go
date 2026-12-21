@@ -896,7 +896,7 @@ type EphemeralStorageLocalSsdConfig struct {
 	// LocalSSDCount specifies the number of physical local SSDs attached to the node.
 	// Optional for machine series with a fixed number of local SSDs (e.g., A3, A4X, Z4),
 	// where it defaults to the fixed number of SSDs for that machine type.
-	// Required for machine series with configurable local SSD counts (e.g., N2, C4).
+	// Required for machine series with configurable local SSD counts (e.g., N2, C2).
 	// +kubebuilder:validation:Minimum=1
 	// +optional
 	LocalSSDCount *int `json:"localSSDCount,omitempty" protobuf:"bytes,1,opt,name=localSSDCount"`
@@ -924,7 +924,7 @@ type LocalNvmeSsdBlockConfig struct {
 	// LocalSSDCount specifies the number of physical local SSDs attached to the node as raw block devices.
 	// Optional for machine series with a fixed number of local SSDs (e.g., A3, A4X, Z4),
 	// where it defaults to the fixed number of SSDs for that machine type.
-	// Required for machine series with configurable local SSD counts (e.g., N2, C4).
+	// Required for machine series with configurable local SSD counts (e.g., N2, C2).
 	// +kubebuilder:validation:Minimum=1
 	// +optional
 	LocalSSDCount *int `json:"localSSDCount,omitempty" protobuf:"bytes,1,opt,name=localSSDCount"`
