@@ -523,6 +523,57 @@ func TestGpuTopologyValidationRule(t *testing.T) {
 			wantValid: false,
 		},
 		{
+			name: "valid:_gpu_topology_with_a5x_with_placement",
+			input: ComputeClassSpec{
+				Priorities: []Priority{
+					{
+						MachineFamily: ptr("a5x"),
+						Gpu:           &GPU{Topology: "1x72"},
+						Placement:     &Placement{PolicyName: "workloadPolicy"},
+					},
+				},
+			},
+			wantValid: true,
+		},
+		{
+			name: "valid:_gpu_topology_with_a5x_machine_type_with_placement",
+			input: ComputeClassSpec{
+				Priorities: []Priority{
+					{
+						MachineType: ptr("a5x-highgpu-4g-metal"),
+						Gpu:         &GPU{Topology: "1x72"},
+						Placement:   &Placement{PolicyName: "workloadPolicy"},
+					},
+				},
+			},
+			wantValid: true,
+		},
+		{
+			name: "invalid:_gpu_topology_with_c3_machine_type",
+			input: ComputeClassSpec{
+				Priorities: []Priority{
+					{
+						MachineType: ptr("c3-standard-4"),
+						Gpu:         &GPU{Topology: "1x72"},
+						Placement:   &Placement{PolicyName: "workloadPolicy"},
+					},
+				},
+			},
+			wantValid: false,
+		},
+		{
+			name: "valid:_gpu_topology_with_nvidia-vr200_with_placement",
+			input: ComputeClassSpec{
+				Priorities: []Priority{
+					{
+						Gpu:       &GPU{Type: "nvidia-vr200", Topology: "1x72"},
+						Placement: &Placement{PolicyName: "workloadPolicy"},
+					},
+				},
+			},
+			wantValid: true,
+		},
+		{
 			name: "valid:_nvidia-gb200_with_policy_without_topology",
 			input: ComputeClassSpec{
 				Priorities: []Priority{

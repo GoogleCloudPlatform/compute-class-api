@@ -4504,11 +4504,14 @@ spec:
                 them
               rule: self.priorities.all(p, has(p.priorityScore)) || self.priorities.all(p,
                 !has(p.priorityScore))
-            - message: GPU Topology is supported only for A4X machine family or nvidia-gb200
-                GPU type together with placement (workload) policy
+            - message: GPU topology requires the A4X or A5X machine family or machine
+                type, or the nvidia-gb200 or nvidia-vr200 GPU type, together with
+                a placement (workload) policy
               rule: 'self.priorities.all(p, (has(p.gpu) && has(p.gpu.topology)) ?
-                (((has(p.machineFamily) && p.machineFamily == ''a4x'') || (has(p.gpu.type)
-                && p.gpu.type == ''nvidia-gb200'')) && has(p.placement) && has(p.placement.policyName))
+                (((has(p.machineFamily) && p.machineFamily in [''a4x'', ''a5x''])
+                || (has(p.machineType) && p.machineType.split(''-'')[0] in [''a4x'',
+                ''a5x'']) || (has(p.gpu.type) && p.gpu.type in [''nvidia-gb200'',
+                ''nvidia-vr200''])) && has(p.placement) && has(p.placement.policyName))
                 : true)'
             - message: shutdownGracePeriodSeconds is only supported for Spot
               rule: self.priorities.all(p, (has(p.spot) && p.spot)) || !has(self.priorityDefaults)
